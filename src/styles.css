@@ -1,0 +1,560 @@
+/*
+ * 樣式比照部落格（astro-blog-shokax）的工具頁：
+ * - 色票取自部落格 palette.css，亮色／暗色兩套；預設跟系統，嵌入時跟父頁面（data-theme）
+ * - 版面比照雙幣理財計算機（dual-invest-tool.css）：淡色細框、無框淡底色塊、粉紅強調
+ * - 字型為部落格同款 jf open 粉圓的子集（依 OFL 改名為 Rounded Subset），見 scripts/subset-font.mjs
+ * 刻意不用單邊色條、彩色底線、帶外框的 pill。
+ */
+
+@font-face {
+  font-family: "Rounded Subset";
+  src: url("/fonts/rounded-subset.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --grey-0: oklch(1 0 0);
+  --grey-1: oklch(0.995 0 0);
+  --grey-2: oklch(0.975 0 0);
+  --grey-3: oklch(0.952 0.004 240);
+  --grey-4: oklch(0.845 0 0);
+  --grey-5: oklch(0.597 0 0);
+  --grey-7: oklch(0.321 0 0);
+
+  --color-pink-light: oklch(0.946 0.06 338.1 / 0.72);
+  --color-cyan-light: oklch(0.972 0.038 169.1 / 0.72);
+  --color-red: oklch(0.579 0.24 22.2);
+  --color-pink: oklch(0.709 0.168 351.2);
+  --color-orange: oklch(0.721 0.176 42.4);
+  --color-green: oklch(0.517 0.178 143.2);
+
+  --text-color: var(--grey-7);
+  --text-color-muted: var(--grey-5);
+  --primary-color: var(--color-red);
+  --page-bg: var(--grey-2);
+  --card-bg: var(--grey-0);
+  --shadow-card-soft: 0 2px 8px oklch(0 0 0 / 0.08);
+
+  --radius: 0.875rem;
+  --border: 1px solid color-mix(in srgb, var(--grey-4) 40%, transparent);
+  --soft-bg: color-mix(in srgb, var(--grey-3) 55%, transparent);
+  --font:
+    "Rounded Subset", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+/* 深色：部落格切換主題時寫 <html data-theme>，本頁也一樣（見 src/lib/embed.ts） */
+:root[data-theme="dark"] {
+  --grey-0: oklch(0.252 0 0);
+  --grey-1: oklch(0.283 0.011 264);
+  --grey-2: oklch(0.361 0 0);
+  --grey-3: oklch(0.426 0 0);
+  --grey-4: oklch(0.522 0 0);
+  --grey-5: oklch(0.757 0 0);
+  --grey-7: oklch(0.901 0 0);
+
+  --color-pink-light: oklch(0.313 0.011 347.9);
+  --color-cyan-light: oklch(0.321 0.006 174.8);
+  --color-red: oklch(0.616 0.175 21.6);
+  --color-pink: oklch(0.709 0.118 351.2 / 0.8);
+  --color-orange: oklch(0.721 0.122 42.4 / 0.8);
+  --color-green: oklch(0.765 0.088 143.7);
+
+  --text-color: var(--grey-7);
+  --text-color-muted: var(--grey-5);
+  --page-bg: var(--grey-0);
+  --card-bg: var(--grey-1);
+  --shadow-card-soft: none;
+  --border: 1px solid color-mix(in srgb, var(--grey-4) 45%, transparent);
+  --soft-bg: color-mix(in srgb, var(--grey-2) 60%, transparent);
+
+  color-scheme: dark;
+}
+
+/* JS 還沒跑、尚未寫入 data-theme 時先跟系統設定，避免深色使用者看到一閃白底 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --grey-0: oklch(0.252 0 0);
+    --grey-1: oklch(0.283 0.011 264);
+    --grey-2: oklch(0.361 0 0);
+    --grey-3: oklch(0.426 0 0);
+    --grey-4: oklch(0.522 0 0);
+    --grey-5: oklch(0.757 0 0);
+    --grey-7: oklch(0.901 0 0);
+
+    --color-pink-light: oklch(0.313 0.011 347.9);
+    --color-cyan-light: oklch(0.321 0.006 174.8);
+    --color-red: oklch(0.616 0.175 21.6);
+    --color-pink: oklch(0.709 0.118 351.2 / 0.8);
+    --color-orange: oklch(0.721 0.122 42.4 / 0.8);
+    --color-green: oklch(0.765 0.088 143.7);
+
+    --text-color: var(--grey-7);
+    --text-color-muted: var(--grey-5);
+    --page-bg: var(--grey-0);
+    --card-bg: var(--grey-1);
+    --shadow-card-soft: none;
+    --border: 1px solid color-mix(in srgb, var(--grey-4) 45%, transparent);
+    --soft-bg: color-mix(in srgb, var(--grey-2) 60%, transparent);
+
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  /* 頂端那抹青→粉漸層取自部落格導覽列的 --nav-bg */
+  background:
+    linear-gradient(to bottom, transparent 40%, var(--page-bg)) top / 100% 14rem no-repeat,
+    linear-gradient(-225deg, var(--color-cyan-light), var(--color-pink-light)) top / 100% 14rem
+      no-repeat,
+    var(--page-bg);
+  color: var(--text-color);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1rem 2rem;
+}
+
+/* ── 主卡片 ─────────────────────────────────────────────── */
+
+.tool {
+  width: 100%;
+  max-width: 30rem;
+  padding: 1.25rem;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card-soft);
+}
+
+.tool-title {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ── 交易所、買賣切換 ───────────────────────────────────── */
+
+.choice-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.seg {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.625rem;
+  background: var(--soft-bg);
+}
+
+.seg-btn {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: none;
+  color: var(--text-color-muted);
+  font-size: 0.88rem;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.seg-btn:hover {
+  color: var(--text-color);
+}
+
+.seg-btn[data-active="true"] {
+  border-color: color-mix(in srgb, var(--color-pink) 55%, transparent);
+  background: color-mix(in srgb, var(--color-pink) 10%, var(--card-bg));
+  color: var(--text-color);
+  font-weight: 700;
+}
+
+.seg-btn:focus-visible,
+.ccy-btn:focus-visible,
+.quick-btn:focus-visible,
+.btn:focus-visible,
+.detail-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-pink) 35%, transparent);
+}
+
+/* ── 數量輸入 ───────────────────────────────────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.8rem;
+  border: var(--border);
+  border-radius: 0.625rem;
+  background: var(--card-bg);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.field-input:focus-within {
+  border-color: var(--color-pink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-pink) 25%, transparent);
+}
+
+.field-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.2rem 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ccy {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 0.5rem;
+  background: var(--soft-bg);
+}
+
+.ccy-btn {
+  padding: 0.2rem 0.55rem;
+  border: none;
+  border-radius: 0.35rem;
+  background: none;
+  color: var(--text-color-muted);
+  font-size: 0.8rem;
+}
+
+.ccy-btn[data-active="true"] {
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-weight: 700;
+  box-shadow: var(--shadow-card-soft);
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.quick-btn {
+  padding: 0.15rem 0.7rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: var(--soft-bg);
+  color: var(--text-color-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.quick-btn:hover {
+  background: color-mix(in srgb, var(--color-pink) 12%, transparent);
+  color: var(--text-color);
+}
+
+/* ── 主結果 ─────────────────────────────────────────────── */
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  margin-top: 1.25rem;
+  padding: 1.1rem 1rem;
+  border-radius: calc(var(--radius) - 0.25rem);
+  background: color-mix(in srgb, var(--color-pink) 8%, transparent);
+  text-align: center;
+}
+
+.headline-label {
+  color: var(--text-color-muted);
+  font-size: 0.85rem;
+}
+
+.headline-value {
+  font-size: clamp(1.7rem, 8vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--primary-color);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.headline[data-side="sell"] .headline-value {
+  color: var(--color-green);
+}
+
+.headline-note {
+  color: var(--text-color-muted);
+  font-size: 0.8rem;
+}
+
+/* ── 提示 ───────────────────────────────────────────────── */
+
+.note {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.note.warning {
+  background: color-mix(in srgb, var(--color-orange) 12%, transparent);
+  color: var(--color-orange);
+}
+
+.note.danger {
+  background: color-mix(in srgb, var(--color-red) 10%, transparent);
+  color: var(--color-red);
+}
+
+/* ── 吃單明細 ───────────────────────────────────────────── */
+
+.detail-toggle {
+  display: flex;
+  align-items: center;
+  margin: 0.75rem auto 0;
+  padding: 0.2rem 0.6rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--text-color-muted);
+  font-size: 0.82rem;
+}
+
+.detail-toggle:hover {
+  color: var(--color-pink);
+}
+
+/* 粉圓沒有 ▾ 字符，改用邊框畫箭頭，展開時轉向上 */
+.chevron {
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 0.35rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.15rem) rotate(45deg);
+  transition: transform 0.18s ease;
+}
+
+.detail-toggle[aria-expanded="true"] .chevron {
+  transform: translateY(0.05rem) rotate(-135deg);
+}
+
+.block {
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: var(--border);
+}
+
+.block-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.block-title:not(:first-child) {
+  margin-top: 1rem;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.4rem;
+  background: var(--soft-bg);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 1rem;
+}
+
+.quote-row[data-offline="true"] {
+  opacity: 0.45;
+}
+
+.row-name {
+  font-weight: 700;
+}
+
+.bid {
+  color: var(--color-green);
+}
+
+.ask {
+  color: var(--color-red);
+}
+
+.row-muted,
+.row-empty {
+  color: var(--text-color-muted);
+}
+
+/* ── 狀態列 ─────────────────────────────────────────────── */
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: var(--border);
+  color: var(--text-color-muted);
+  font-size: 0.78rem;
+}
+
+.status-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn {
+  padding: 0.3rem 0.75rem;
+  border: var(--border);
+  border-radius: 0.5rem;
+  background: var(--card-bg);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--color-pink);
+  background: color-mix(in srgb, var(--color-pink) 8%, var(--card-bg));
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+@media (max-width: 480px) {
+  #root {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .tool {
+    padding: 1rem 0.875rem;
+  }
+
+  .choice-row {
+    grid-template-columns: 1fr;
+  }
+
+  .quote-row {
+    gap: 0.6rem;
+  }
+
+  .status {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .status-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* ── 嵌入部落格文章（?embed=1） ─────────────────────────── */
+
+/*
+ * 根元素不宣告 color-scheme：iframe 內外的 color-scheme 不一致時，瀏覽器會替 iframe 補上不透明底色，
+ * 部落格沒宣告 color-scheme，所以這裡也用 normal 才能保持透明；表單控制項的深淺改由 .tool 決定。
+ */
+:root[data-embed] {
+  color-scheme: normal;
+}
+
+:root[data-embed] .tool {
+  color-scheme: light;
+}
+
+:root[data-embed][data-theme="dark"] .tool {
+  color-scheme: dark;
+}
+
+:root[data-embed] body {
+  min-height: 0;
+  background: transparent;
+}
+
+/* 留一點邊讓卡片陰影不被 iframe 裁掉 */
+:root[data-embed] #root {
+  padding: 2px 2px 10px;
+}
+
+:root[data-embed] .tool {
+  max-width: none;
+}
+
+/* 文章本身已有標題 */
+:root[data-embed] .tool-title {
+  display: none;
+}

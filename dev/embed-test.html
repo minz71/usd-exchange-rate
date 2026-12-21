@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  本機測試用：模擬部落格文章嵌入報價工具（只由 vite dev 提供，不會進 build）。
+  開啟 http://localhost:5173/dev/embed-test.html
+  頁面上的 data-theme 切換仿照部落格；下方 script 與 docs/embed.md 給部落格用的片段相同，只差 ORIGIN。
+-->
+<html lang="zh-Hant" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <title>嵌入測試</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: oklch(0.975 0 0);
+        color: oklch(0.321 0 0);
+      }
+      [data-theme="dark"] body {
+        background: oklch(0.252 0 0);
+        color: oklch(0.901 0 0);
+      }
+      article {
+        max-width: 760px;
+        margin: 2rem auto;
+        padding: 1.5rem 2rem;
+        background: oklch(1 0 0);
+        border-radius: 0.5rem;
+      }
+      [data-theme="dark"] article {
+        background: oklch(0.283 0.011 264);
+      }
+    </style>
+  </head>
+  <body>
+    <article>
+      <button id="toggle" type="button">切換深淺色</button>
+      <p>文章段落：上方是部落格自己的內容。</p>
+      <iframe
+        id="usd-exchange-rate"
+        src="/?embed=1"
+        title="台幣 ⇄ 穩定幣報價試算"
+        style="display: block; width: 100%; height: 640px; border: 0"
+      ></iframe>
+      <p id="after">文章段落：iframe 之後的內容。</p>
+    </article>
+
+    <script>
+      document.getElementById("toggle").addEventListener("click", () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      });
+    </script>
+    <script>
+      (() => {
+        const ORIGIN = location.origin;
+        const frame = document.getElementById("usd-exchange-rate");
+        const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+        const send = () =>
+          frame.contentWindow?.postMessage(
+            { type: "usd-exchange-rate:theme", theme: theme() },
+            ORIGIN,
+          );
+        addEventListener("message", (event) => {
+          if (event.origin !== ORIGIN || event.source !== frame.contentWindow) return;
+          if (event.data?.type === "usd-exchange-rate:ready") send();
+          if (event.data?.type === "usd-exchange-rate:height")
+            frame.style.height = `${event.data.height}px`;
+        });
+        new MutationObserver(send).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+      })();
+    </script>
+  </body>
+</html>
