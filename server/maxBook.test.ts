@@ -21,7 +21,7 @@ const DEPTH_BODY = JSON.stringify({
     ["33.113", "6043.56"],
   ],
 });
-const WAF_BODY = JSON.stringify({ errorCode: "15", country: "HK", description: "waf block" });
+const WAF_BODY = JSON.stringify({ errorCode: "15", description: "waf block" });
 
 const okFetch = () => vi.fn<FetchLike>(async () => new Response(DEPTH_BODY, { status: 200 }));
 const req = (query: string, method = "GET") =>
@@ -49,7 +49,7 @@ describe("parseCanonicalQuery", () => {
 });
 
 describe("isWafBlock", () => {
-  it("辨識 MAX 地理封鎖的回應", () => {
+  it("辨識 MAX 拒絕請求的回應", () => {
     expect(isWafBlock(WAF_BODY)).toBe(true);
     expect(isWafBlock('{ "errorCode": "15" }')).toBe(true);
     expect(isWafBlock(DEPTH_BODY)).toBe(false);
@@ -114,7 +114,7 @@ describe("handleMaxBook", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("地理封鎖回 502 upstream_blocked，錯誤不快取", async () => {
+  it("拒絕請求時回 502 upstream_blocked，錯誤不快取", async () => {
     const blocked = vi.fn<FetchLike>(async () => new Response(WAF_BODY, { status: 403 }));
     const res = await handleMaxBook(req("?currency=usdt"), blocked);
     expect(res.status).toBe(502);

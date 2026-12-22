@@ -1,4 +1,4 @@
-/** MAX 掛單簿：經本站 /api/max-book 取得（MAX 沒開 CORS，且會封鎖部分地區） */
+/** MAX 掛單簿：經本站 /api/max-book 取得（MAX 沒開 CORS） */
 import type { MaxBookPayload, QuoteCurrency } from "../../shared/types.js";
 import { QuoteError } from "./errors.js";
 

@@ -88,8 +88,8 @@ describe("fetchMaxBook", () => {
 });
 
 describe("describeError", () => {
-  it("地理封鎖與 HTTP 錯誤有對應說明", () => {
-    expect(describeError(new QuoteError("upstream_blocked"))).toContain("地理封鎖");
+  it("拒絕請求與 HTTP 錯誤有對應說明", () => {
+    expect(describeError(new QuoteError("upstream_blocked"))).toContain("拒絕");
     expect(describeError(new QuoteError("upstream_http_503"))).toContain("503");
     expect(describeError(new Error("x"))).toContain("未預期");
   });

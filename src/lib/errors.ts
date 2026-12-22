@@ -13,7 +13,7 @@ export class QuoteError extends Error {
 export function describeError(error: unknown): string {
   const code = error instanceof QuoteError ? error.code : "unknown";
   if (code === "upstream_blocked") {
-    return "交易所拒絕了伺服器所在地區的請求（地理封鎖），暫時無法取得行情。";
+    return "交易所拒絕了伺服器的請求，暫時無法取得行情。";
   }
   if (code === "upstream_unreachable" || code === "network") {
     return "連不上行情來源，請稍後再試。";

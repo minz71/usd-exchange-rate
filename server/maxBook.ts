@@ -40,7 +40,7 @@ export function parseCanonicalQuery(search: string): QuoteCurrency | null {
   return null;
 }
 
-/** MAX 的 WAF 拒絕特徵（地理封鎖時回 403 與這段 JSON） */
+/** MAX 拒絕請求時的回應特徵（403 與這段 JSON） */
 export function isWafBlock(body: string): boolean {
   return body.includes('"waf block"') || /"errorCode"\s*:\s*"15"/.test(body);
 }
